@@ -1,0 +1,53 @@
+name: Emulator check
+
+on:
+  push:
+    paths: ['.github/workflows/emulator.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 36]
+    steps:
+      - name: Install emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          (yes || true) | "$SDK" --licenses > /dev/null
+          "$SDK" --install emulator platform-tools "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n t -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_6
+      - name: Launch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v13.4.6-b2 --repo "$GITHUB_REPOSITORY" -O app.apk
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emu.log 2>&1 &
+          timeout 300 adb wait-for-device
+          timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          adb shell getprop ro.product.cpu.abilist
+          sleep 15
+          adb install app.apk
+          adb logcat -c
+          adb shell monkey -p com.mygram.client -c android.intent.category.LAUNCHER 1
+          sleep 20
+          echo "=== pid: $(adb shell pidof com.mygram.client)"
+          adb shell dumpsys activity activities | grep -iE "ResumedActivity|mygram" | head -10
+          echo "=== crash"
+          adb logcat -d -b crash | tail -150
+          echo "=== app"
+          adb logcat -d | grep -iE "mygram|telegram|AndroidRuntime|DEBUG|tmessages|linker" | tail -150
+          adb exec-out screencap -p > screen.png || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screen-${{ matrix.api }}
+          path: screen.png
