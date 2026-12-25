@@ -20,7 +20,7 @@ def shot(name, check=True):
     print(f'IMG {w.name} ' + base64.b64encode(w.read_bytes()).decode(), flush=True)
     if check: crash()
 def nodes():
-    for _ in range(4):
+    for _ in range(8):
         sh('uiautomator dump /sdcard/ui.xml'); t = sh('cat /sdcard/ui.xml')
         try: return list(ET.fromstring(t[t.index('<?xml'):]).iter('node'))
         except Exception: time.sleep(1)
@@ -36,7 +36,13 @@ def tap(text, wait=1.2, last=False):
     l, t, r, b = box(x); xy((l + r) // 2, (t + b) // 2, wait); return True
 def xy(x, y, wait=1.2): sh(f'input tap {x} {y}'); time.sleep(wait)
 def drag(x1, y1, x2, y2, ms=400, wait=1): sh(f'input swipe {x1} {y1} {x2} {y2} {ms}'); time.sleep(wait)
-def preview(): return box(find('Theme preview') or find('Превью темы'))
+RECT = [66, 585, 1014, 1880]
+def preview():
+    global RECT
+    x = find('Theme preview')
+    if x is not None: RECT = box(x)
+    print('preview', RECT)
+    return RECT
 def at(fx, fy, wait=1.2):
     l, t, r, b = preview(); xy(int(l + (r - l) * fx), int(t + (b - t) * fy), wait)
 def swipe_tap(text, y, times=6, wait=2.5):
@@ -45,4 +51,6 @@ def swipe_tap(text, y, times=6, wait=2.5):
         drag(950, y, 250, y)
     return tap(text, wait)
 try: exec(open('.github/tmp/steps.py').read())
-finally: print('LOG', adb('logcat', '-d', '-s', 'StudioCheck')[-16000:])
+finally:
+    log = adb('logcat', '-d', '-s', 'StudioCheck').splitlines()
+    print('LOG', '\n'.join([l for l in log if ' E ' in l][:30] + [l for l in log if ' I ' in l and 'random' not in l]))
