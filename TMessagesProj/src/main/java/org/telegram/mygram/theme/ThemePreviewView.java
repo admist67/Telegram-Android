@@ -194,8 +194,7 @@ public class ThemePreviewView extends View {
         loadingKey = key;
         final ThemeWallpaper copy = draft.wallpaper.copy();
         Utilities.globalQueue.postRunnable(() -> {
-            // half of the size is enough for a preview of a picture, but a pattern needs all of it
-            final Bitmap bitmap = copy.render(width, height, AndroidUtilities.density * SCALE);
+            final Bitmap bitmap = renderWallpaper(copy, width, height);
             AndroidUtilities.runOnUIThread(() -> {
                 loadingKey = null;
                 wallpaperKey = key;
@@ -204,6 +203,20 @@ public class ThemePreviewView extends View {
                 requestWallpaper(); // it could have changed again
             });
         });
+    }
+
+    private static Bitmap renderWallpaper(ThemeWallpaper wallpaper, int width, int height) {
+        final float density = AndroidUtilities.density * SCALE;
+        final float ratio = (float) Math.max(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y) / Math.max(1, Math.min(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y));
+        final int screenHeight = Math.round(width * ratio);
+        if (wallpaper.image == null || screenHeight <= height) {
+            return wallpaper.render(width, height, density);
+        }
+        // a photo fills the tall screen: show the middle of it as large as it will be in a chat
+        final Bitmap screen = wallpaper.render(width, screenHeight, density);
+        final Bitmap result = Bitmap.createBitmap(screen, 0, (screenHeight - height) / 2, width, height);
+        screen.recycle();
+        return result;
     }
 
     @Override
