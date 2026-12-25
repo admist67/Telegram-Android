@@ -272,4 +272,7 @@
     <string name="MyGramApiIdInvalid">api_id — это число, например 1234567</string>
     <string name="MyGramApiHashInvalid">api_hash — это 32 символа: цифры и буквы от a до f</string>
     <string name="MyGramServiceNotification">Ожидание новых сообщений</string>
+    <string name="MyGramTestButton">Тестовая кнопка</string>
+    <string name="MyGramTestButtonInfo">Показывает версию приложения</string>
+    <string name="MyGramTestButtonDone">Кнопка работает! MyGram %1$s</string>
 </resources>

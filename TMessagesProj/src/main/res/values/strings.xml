@@ -12184,4 +12184,7 @@
     <string name="MyGramApiIdInvalid">api_id is a number, for example 1234567</string>
     <string name="MyGramApiHashInvalid">api_hash has 32 characters: digits and letters from a to f</string>
     <string name="MyGramServiceNotification">Waiting for new messages</string>
+    <string name="MyGramTestButton">Test button</string>
+    <string name="MyGramTestButtonInfo">Shows the app version</string>
+    <string name="MyGramTestButtonDone">The button works! MyGram %1$s</string>
 </resources>

@@ -835,6 +835,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
 
         items.add(SettingCell.Factory.of(30, IconBackgroundColors.GRAY.top, IconBackgroundColors.GRAY.bottom, R.drawable.settings_privacy, getString(R.string.MyGramApiKeys), getString(R.string.MyGramApiKeysInfo)));
+        items.add(SettingCell.Factory.of(31, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_features, getString(R.string.MyGramTestButton), getString(R.string.MyGramTestButtonInfo)));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
@@ -939,6 +940,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 30:
                 org.telegram.mygram.ApiKeysActivity.open(getParentActivity());
+                break;
+            case 31:
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, LocaleController.formatString(R.string.MyGramTestButtonDone, BuildVars.BUILD_VERSION_STRING)).show();
                 break;
 
             case 11:
