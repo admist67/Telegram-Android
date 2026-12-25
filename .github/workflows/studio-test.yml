@@ -25,7 +25,6 @@ jobs:
           mkdir -p TMessagesProj_App/src/main/jniLibs && unzip -q old.apk 'lib/*' -d x && mv x/lib/* TMessagesProj_App/src/main/jniLibs/
           cp .github/tmp/StudioCheck.java TMessagesProj/src/main/java/org/telegram/mygram/theme/
           sed -i 's/return new IntroActivity();/new Thread(org.telegram.mygram.theme.StudioCheck::run).start(); return new org.telegram.mygram.theme.ThemeStudioActivity();/' TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-          sed -i 's/minifyEnabled true/minifyEnabled false/; s/shrinkResources true/shrinkResources false/' TMessagesProj_App/build.gradle
           git diff --stat
       - name: Build
         run: |
