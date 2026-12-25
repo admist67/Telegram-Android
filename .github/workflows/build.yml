@@ -1,9 +1,9 @@
 name: Build MyGram APK
 
 on:
-  # push:
-    # branches
-    # paths-ignore
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md']
   workflow_dispatch:
 
 permissions:
