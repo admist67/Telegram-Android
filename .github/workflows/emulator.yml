@@ -11,6 +11,8 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      ANDROID_AVD_HOME: /home/runner/avd
     strategy:
       fail-fast: false
       matrix:
@@ -18,6 +20,7 @@ jobs:
     steps:
       - name: Install emulator
         run: |
+          mkdir -p "$ANDROID_AVD_HOME"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -31,7 +34,13 @@ jobs:
           gh release download v13.4.6-b2 --repo "$GITHUB_REPOSITORY" -O app.apk
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emu.log 2>&1 &
-          timeout 300 adb wait-for-device
+          EMU=$!
+          for i in $(seq 60); do
+            adb devices | grep -q emulator && break
+            kill -0 $EMU || { cat emu.log; df -h; exit 1; }
+            sleep 2
+          done
+          timeout 120 adb wait-for-device || { cat emu.log; exit 1; }
           timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           adb shell getprop ro.product.cpu.abilist
           sleep 15
