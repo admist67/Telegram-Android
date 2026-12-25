@@ -1156,6 +1156,18 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        updateNavigationBar();
+    }
+
+    private void updateNavigationBar() {
+        if (getParentActivity() != null && !isFinishing()) {
+            setNavigationBarColor(getNavigationBarColor());
+        }
+    }
+
+    @Override
     public int getNavigationBarColor() {
         return Theme.getColor(Theme.key_windowBackgroundWhite);
     }
@@ -1419,6 +1431,7 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
             if (getParentLayout() != null) {
                 getParentLayout().rebuildAllFragmentViews(true, true);
             }
+            AndroidUtilities.runOnUIThread(this::updateNavigationBar, 100);
             BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(night ? R.string.MyGramThemeNightDone : R.string.MyGramThemeApplied)).show();
         });
     }
