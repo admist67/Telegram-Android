@@ -27,8 +27,12 @@ public class ThemePalette {
         this.dark = dark;
         this.accent = accent;
         // bright bubbles look good only with white text: make them dark enough for it
+        boolean bright = false;
+        for (int color : out) {
+            bright |= ThemeColorMath.contrast(0xffffffff, color) > 2;
+        }
         for (int i = 0; i < out.length; ++i) {
-            while (ThemeColorMath.contrast(0xffffffff, out[i]) > 2 && ThemeColorMath.contrast(0xffffffff, out[i]) < 3.3) {
+            while (bright && ThemeColorMath.contrast(0xffffffff, out[i]) < 3.3) {
                 out[i] = ThemeColorMath.darker(out[i], 0.04f);
             }
         }

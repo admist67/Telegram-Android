@@ -66,6 +66,7 @@ import java.io.InputStream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 
 /**
@@ -147,6 +148,8 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
 
     @Override
     public View createView(Context context) {
+        // the real message cells of the preview in the app need them, usually the chat list does it
+        Theme.createChatResources(context, false);
         picker = null;
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
         actionBar.setAllowOverlayTitle(false);
@@ -394,11 +397,23 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
         updatePanel();
     }
 
+    /** Where the horizontal lists are scrolled: the panel is built anew after each change. */
+    private final HashMap<String, Integer> stripScrolls = new HashMap<>();
+
     private void updatePanel() {
         if (panel == null) {
             return;
         }
         final int scroll = tabScroll == null ? 0 : tabScroll.getScrollY();
+        if (tabScroll != null) {
+            final ViewGroup old = (ViewGroup) tabScroll.getChildAt(0);
+            for (int i = 0; i < old.getChildCount(); ++i) {
+                final View view = old.getChildAt(i);
+                if (view instanceof HorizontalScrollView && view.getTag() != null) {
+                    stripScrolls.put((String) view.getTag(), view.getScrollX());
+                }
+            }
+        }
         tabContent.removeAllViews();
         final Context context = tabContent.getContext();
         if (tab == TAB_ALL) {
@@ -424,15 +439,39 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
         newScroll.addView(layout);
         tabContent.addView(newScroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         if (scroll > 0) {
-            newScroll.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            scrollBeforeDraw(newScroll, 0, scroll);
+        }
+    }
+
+    private static void scrollBeforeDraw(View view, int x, int y) {
+        view.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                view.getViewTreeObserver().removeOnPreDrawListener(this);
+                view.scrollTo(x, y);
+                return true;
+            }
+        });
+    }
+
+    private HorizontalScrollView strip(View content, String name) {
+        final HorizontalScrollView scroll = horizontalScroll(content);
+        scroll.setTag(name);
+        final Integer x = stripScrolls.get(name);
+        if (x != null && x > 0) {
+            scroll.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
                 @Override
-                public boolean onPreDraw() {
-                    newScroll.getViewTreeObserver().removeOnPreDrawListener(this);
-                    newScroll.scrollTo(0, scroll);
-                    return true;
+                public void onViewAttachedToWindow(View v) {
+                    v.removeOnAttachStateChangeListener(this);
+                    scrollBeforeDraw(v, x, 0);
+                }
+
+                @Override
+                public void onViewDetachedFromWindow(View v) {
                 }
             });
         }
+        return scroll;
     }
 
     private void fillStyle(LinearLayout layout) {
@@ -450,7 +489,7 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
             final ThemeViews.Thumb thumb = new ThemeViews.Thumb(context, wallpaper, palette.out, in, palette.accent, false);
             presets.addView(titled(thumb, getString(preset.title), 72, 92, v -> change(() -> palette.applyTo(draft))));
         }
-        layout.addView(horizontalScroll(presets), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 114));
+        layout.addView(strip(presets, "presets"), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 114));
 
         final LinearLayout actions = new LinearLayout(context);
         actions.setPadding(dp(12), 0, dp(12), 0);
@@ -481,7 +520,7 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
         final TextView custom = chip(context, getString(R.string.MyGramThemeOwnColor), v -> openPicker(accentTarget));
         accents.addView(custom, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 34, 0f, 4, 4, 0, 4));
         styleChip(custom, true);
-        layout.addView(horizontalScroll(accents), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 42));
+        layout.addView(strip(accents, "accents"), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 42));
 
         addHeader(layout, R.string.MyGramThemeReadability);
         final ArrayList<ThemeDraft.Problem> problems = draft.findProblems();
@@ -509,7 +548,7 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
             styleChip(chip, draft.getBase() == base);
             bases.addView(chip, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 34));
         }
-        layout.addView(horizontalScroll(bases), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 34));
+        layout.addView(strip(bases, "bases"), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 34));
         addInfo(layout, getString(R.string.MyGramThemeBaseInfo));
     }
 
@@ -528,7 +567,7 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
             styleChip(chip, count == i);
             counts.addView(chip, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 34));
         }
-        layout.addView(horizontalScroll(counts), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 34, 0, 0, 0, 4));
+        layout.addView(strip(counts, "counts"), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 34, 0, 0, 0, 4));
         final ArrayList<ThemeRole> outRoles = ThemeRole.Group.OUT.roles();
         for (int i = count; i < ThemeDraft.OUT_BUBBLES.length; ++i) {
             outRoles.remove(ThemeDraft.OUT_BUBBLES[i]);
@@ -602,7 +641,7 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
                 draft.wallpaper.colors = now;
             })), LayoutHelper.createLinear(42, 46));
         }
-        layout.addView(horizontalScroll(row), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 46));
+        layout.addView(strip(row, "wallpaper"), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 46));
         if (wallpaper.colors.length == 2) {
             // more colors are a cloud without a direction
             addSlider(layout, getString(R.string.MyGramThemeAngle), 0, 7, Math.round(wallpaper.rotation / 45f), value -> Math.round(value) * 45 + "°", value -> draft.wallpaper.rotation = Math.round(value) * 45);
@@ -620,7 +659,7 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
             final ThemeViews.Thumb thumb = new ThemeViews.Thumb(context, sample, null, 0, 0, wallpaper.pattern == pattern);
             patterns.addView(titled(thumb, getString(PATTERN_TITLES[i]), 62, 62, v -> change(() -> draft.wallpaper.pattern = pattern)));
         }
-        layout.addView(horizontalScroll(patterns), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 84));
+        layout.addView(strip(patterns, "patterns"), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 84));
         if (wallpaper.pattern != ThemeWallpaper.PATTERN_NONE) {
             addSlider(layout, getString(R.string.MyGramThemePatternAlpha), 0.05f, 1, wallpaper.patternAlpha, percent, value -> draft.wallpaper.patternAlpha = value);
             addSlider(layout, getString(R.string.MyGramThemePatternScale), 0.5f, 2, wallpaper.patternScale, percent, value -> draft.wallpaper.patternScale = value);
