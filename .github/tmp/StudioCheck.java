@@ -31,10 +31,10 @@ public class StudioCheck {
                     expect(copy.findProblems().isEmpty(), "fix after accent " + ThemeColorMath.toHex(accent) + " had " + before + ": " + names(copy));
                 }
             }
-            for (int i = 0; i < 40; ++i) {
+            for (int i = 0; i < 400; ++i) {
                 final ThemeDraft draft = new ThemeDraft(ThemeDraft.Base.DAY);
                 ThemePalette.random(i % 2 == 0).applyTo(draft);
-                check("random " + i, draft);
+                if (i < 40) check("random " + i, draft);
                 expect(draft.findProblems().isEmpty(), "random problems " + names(draft));
             }
             Log.i("StudioCheck", "finished, failures: " + failures);
