@@ -9,7 +9,7 @@ def sh(c): return adb('shell', c)
 n = 0
 def crash():
     c = adb('logcat', '-d', '-b', 'crash')
-    if P in c: print(c[-9000:]); shot('crash', False); sys.exit(1)
+    if P in c: print('HEAD', c[:3500]); shot('crash', False); sys.exit(1)
 def shot(name, check=True):
     global n
     n += 1
