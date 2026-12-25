@@ -519,13 +519,12 @@ public class ThemePreviewView extends View {
         // from the last message to the first one, as many as fit
         bottom = outText(canvas, bottom, string(R.string.MyGramThemeSampleOut2), "12:47", false);
         bottom = voice(canvas, bottom - u(8), false, "12:46");
-        bottom = outText(canvas, bottom - u(8), string(R.string.MyGramThemeSampleOut1), "12:45", true);
-        bottom = inText(canvas, bottom - u(8), string(R.string.MyGramThemeSampleIn1), "12:44");
-        if (bottom > top + u(20)) {
-            bottom = serviceText(canvas, bottom - u(10), string(R.string.MyGramThemeSampleToday));
-        }
+        // the date must be seen even in a small preview
+        bottom = serviceText(canvas, bottom - u(9), string(R.string.MyGramThemeSampleToday));
+        bottom = outText(canvas, bottom - u(9), string(R.string.MyGramThemeSampleOut1), "21:12", true);
+        bottom = inText(canvas, bottom - u(8), string(R.string.MyGramThemeSampleIn1), "21:10");
         if (bottom > top) {
-            bottom = voice(canvas, bottom - u(10), true, "21:08");
+            bottom = voice(canvas, bottom - u(8), true, "21:08");
         }
         if (bottom > top) {
             bottom = inText(canvas, bottom - u(8), string(R.string.MyGramThemeSampleIn2), "21:05");

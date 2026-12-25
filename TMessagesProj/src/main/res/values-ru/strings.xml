@@ -300,7 +300,7 @@
     <string name="MyGramThemeFullPreview">Превью на весь экран</string>
     <string name="MyGramThemeShowPanel">Показать панель</string>
     <string name="MyGramThemePageChat">Чат</string>
-    <string name="MyGramThemePageDialogs">Чаты</string>
+    <string name="MyGramThemePageDialogs">Список чатов</string>
     <string name="MyGramThemePageSettings">Настройки</string>
     <string name="MyGramThemeTabStyle">Стиль</string>
     <string name="MyGramThemeTabInterface">Интерфейс</string>

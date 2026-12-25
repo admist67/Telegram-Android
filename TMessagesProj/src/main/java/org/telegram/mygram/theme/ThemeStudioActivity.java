@@ -280,7 +280,7 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
     }
 
     private void updateExpandButton() {
-        expandButton.setImageResource(expanded ? R.drawable.msg_customize : R.drawable.msg_expand);
+        expandButton.setImageResource(expanded ? R.drawable.msg_customize : R.drawable.iv_fullscreen);
         expandButton.setContentDescription(getString(expanded ? R.string.MyGramThemeShowPanel : R.string.MyGramThemeFullPreview));
     }
 
@@ -1114,6 +1114,11 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
             return false;
         }
         return super.onBackPressed(invoked);
+    }
+
+    @Override
+    public int getNavigationBarColor() {
+        return Theme.getColor(Theme.key_windowBackgroundWhite);
     }
 
     /** Horizontal gestures belong to the preview, the sliders and the lists. */

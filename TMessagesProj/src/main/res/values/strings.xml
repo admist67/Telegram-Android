@@ -12212,7 +12212,7 @@
     <string name="MyGramThemeFullPreview">Full preview</string>
     <string name="MyGramThemeShowPanel">Show the panel</string>
     <string name="MyGramThemePageChat">Chat</string>
-    <string name="MyGramThemePageDialogs">Chats</string>
+    <string name="MyGramThemePageDialogs">Chat list</string>
     <string name="MyGramThemePageSettings">Settings</string>
     <string name="MyGramThemeTabStyle">Style</string>
     <string name="MyGramThemeTabInterface">Interface</string>

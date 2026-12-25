@@ -433,7 +433,7 @@ public class ThemeDraft {
         check(result, ThemeRole.HEADER_TEXT, 4, getColor(ThemeRole.HEADER));
         check(result, ThemeRole.BUTTON_TEXT, 2, getColor(ThemeRole.BUTTON));
         check(result, ThemeRole.BADGE_TEXT, 2, getColor(ThemeRole.BADGE));
-        check(result, ThemeRole.OUT_TEXT, 3.5, out);
+        check(result, ThemeRole.OUT_TEXT, 3, out);
         check(result, ThemeRole.OUT_SECONDARY, 1.8, out);
         check(result, ThemeRole.OUT_ACCENT, 1.8, out);
         check(result, ThemeRole.IN_TEXT, 4.5, getColor(ThemeRole.IN_BUBBLE));
