@@ -468,12 +468,11 @@ public class ThemeDraft {
             }
             if (findColor(key)) {
                 line(text, key, found[0]);
-            } else if (accent != 0 && Theme.getFallbackKeys().get(key, -1) == -1) {
-                // the base does not have the key, so the app would show its usual blue
-                final int color = Theme.getDefaultColor(key);
-                final int recolored = recolor(key, color);
-                if (recolored != color) {
-                    line(text, key, recolored);
+            } else if (key != Theme.key_chat_serviceBackground && key != Theme.key_chat_serviceBackgroundSelected) {
+                // the base does not have the key: without this line the app would show its usual color, not recolored
+                final int fallback = Theme.getFallbackKeys().get(key, -1);
+                if (fallback == -1 || !findColor(fallback)) {
+                    line(text, key, getColor(key));
                 }
             }
         }
