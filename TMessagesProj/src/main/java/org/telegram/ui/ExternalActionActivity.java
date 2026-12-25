@@ -72,6 +72,11 @@ public class ExternalActionActivity extends Activity implements INavigationLayou
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        if (org.telegram.mygram.ApiKeysActivity.openIfNeeded(this)) {
+            super.onCreate(savedInstanceState);
+            finish();
+            return;
+        }
         ApplicationLoader.postInitApplication();
 
         requestWindowFeature(Window.FEATURE_NO_TITLE);

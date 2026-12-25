@@ -4784,7 +4784,9 @@ public class LocaleController {
         final Context context = ApplicationLoader.applicationContext;
         String value;
 
-        if (BuildVars.USE_CLOUD_STRINGS) {
+        // MyGram: the app name is ours, the server's language packs say "Telegram".
+        final boolean isAppName = stringRes != 0 && (stringRes == R.string.AppName || stringRes == R.string.AppNameBeta);
+        if (BuildVars.USE_CLOUD_STRINGS && !isAppName) {
             value = localizationExternal.getByResNameOrResId(context, key, stringRes);
             if (value != null) {
                 return value;

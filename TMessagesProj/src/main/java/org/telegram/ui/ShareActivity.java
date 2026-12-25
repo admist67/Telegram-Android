@@ -36,6 +36,11 @@ public class ShareActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        if (org.telegram.mygram.ApiKeysActivity.openIfNeeded(this)) {
+            super.onCreate(savedInstanceState);
+            finish();
+            return;
+        }
         ApplicationLoader.postInitApplication();
         AndroidUtilities.checkDisplaySize(this, getResources().getConfiguration());
         AndroidUtilities.setPreferredMaxRefreshRate(getWindow());

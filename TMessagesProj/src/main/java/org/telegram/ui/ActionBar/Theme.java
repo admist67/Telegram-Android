@@ -5392,6 +5392,9 @@ public class Theme {
                     sortThemes();
                 } else {
                     themesDict.remove(key);
+                    // MyGram: the new file of the same theme may be dark when the old one was light
+                    themeInfo.isDark = ThemeInfo.UNKNOWN;
+                    themeInfo.previewParsed = false;
                 }
                 themeInfo.info = theme;
                 themeInfo.pathToFile = finalFile.getAbsolutePath();

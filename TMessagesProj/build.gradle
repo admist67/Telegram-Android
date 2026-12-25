@@ -162,6 +162,10 @@ android {
 
         multiDexEnabled true
 
+        ndk {
+            abiFilters(*APP_ABI_FILTERS.split(','))
+        }
+
         externalNativeBuild {
             cmake {
                 version '3.22.1'
@@ -265,7 +269,10 @@ def getProps(String propName) {
         return "";
     }
 }
-apply plugin: 'com.google.gms.google-services'
+// No Firebase project yet: with your own google-services.json here the plugin turns on.
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
 
 task checkVisibility {
     doFirst {
