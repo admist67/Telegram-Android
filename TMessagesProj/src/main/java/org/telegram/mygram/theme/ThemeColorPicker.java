@@ -257,7 +257,7 @@ public class ThemeColorPicker extends LinearLayout {
             }
             hueBar.set(left, bottom - bar, right, bottom);
             bottom -= bar + gap;
-            square.set(left, dp(2), right, Math.max(dp(10), bottom));
+            square.set(left, dp(13), right, Math.max(dp(10), bottom));
             saturationShader = new LinearGradient(left, 0, right, 0, 0xffffffff, 0x00ffffff, Shader.TileMode.CLAMP);
             brightnessShader = new LinearGradient(0, square.top, 0, square.bottom, 0x00000000, 0xff000000, Shader.TileMode.CLAMP);
             final int[] hues = new int[13];

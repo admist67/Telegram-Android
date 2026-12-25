@@ -160,7 +160,7 @@ public class ThemePalette {
         draft.setOutColorsCount(out.length);
         draft.animatedBubbles = out.length > 2;
         draft.setColor(ThemeRole.OUT_TEXT, outText);
-        draft.setColor(ThemeRole.OUT_SECONDARY, ThemeColorMath.mix(out[0], outText, lightText ? 0.75f : 0.55f));
+        draft.setColor(ThemeRole.OUT_SECONDARY, ThemeColorMath.readable(ThemeColorMath.mix(out[0], outText, lightText ? 0.75f : 0.55f), 2, out));
         final int outAccent = lightText ? 0xffffffff : ThemeColorMath.readable(accent, 3, out);
         draft.setColor(ThemeRole.OUT_ACCENT, outAccent);
         draft.setColor(ThemeRole.OUT_CHECK, outAccent);

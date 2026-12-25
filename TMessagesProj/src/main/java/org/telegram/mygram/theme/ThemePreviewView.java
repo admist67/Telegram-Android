@@ -533,7 +533,16 @@ public class ThemePreviewView extends View {
             bottom = outText(canvas, bottom - u(8), string(R.string.MyGramThemeSampleOut3), "21:02", false);
         }
         if (bottom > top) {
-            serviceText(canvas, bottom - u(10), string(R.string.MyGramThemeSampleYesterday));
+            bottom = serviceText(canvas, bottom - u(10), string(R.string.MyGramThemeSampleYesterday));
+        }
+        if (bottom > top) {
+            bottom = inText(canvas, bottom - u(10), string(R.string.MyGramThemeSampleMessage4), "18:33");
+        }
+        if (bottom > top) {
+            bottom = outText(canvas, bottom - u(8), string(R.string.MyGramThemeSampleMessage5), "18:30", false);
+        }
+        if (bottom > top) {
+            inText(canvas, bottom - u(8), string(R.string.MyGramThemeSampleMessage2), "18:24");
         }
         canvas.restore();
         // what is behind the header can not be clicked

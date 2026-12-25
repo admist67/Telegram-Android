@@ -433,8 +433,8 @@ public class ThemeDraft {
         check(result, ThemeRole.HEADER_TEXT, 4, getColor(ThemeRole.HEADER));
         check(result, ThemeRole.BUTTON_TEXT, 2, getColor(ThemeRole.BUTTON));
         check(result, ThemeRole.BADGE_TEXT, 2, getColor(ThemeRole.BADGE));
-        check(result, ThemeRole.OUT_TEXT, 3, out);
-        check(result, ThemeRole.OUT_SECONDARY, 1.8, out);
+        check(result, ThemeRole.OUT_TEXT, 2.2, out);
+        check(result, ThemeRole.OUT_SECONDARY, 1.5, out);
         check(result, ThemeRole.OUT_ACCENT, 1.8, out);
         check(result, ThemeRole.IN_TEXT, 4.5, getColor(ThemeRole.IN_BUBBLE));
         check(result, ThemeRole.IN_SECONDARY, 2, getColor(ThemeRole.IN_BUBBLE));
@@ -451,6 +451,18 @@ public class ThemeDraft {
     }
 
     public void fixProblems() {
+        final int[] out = getOutColors();
+        if (ThemeColorMath.worst(ThemeColorMath.textOn(out), out) < 3) {
+            // the gradient has both light and dark colors: no text is seen on all of it
+            for (int i = 0; i < out.length; ++i) {
+                while (ThemeColorMath.contrast(0xffffffff, out[i]) < 3.3) {
+                    out[i] = ThemeColorMath.darker(out[i], 0.05f);
+                }
+                if (out[i] != getColor(OUT_BUBBLES[i])) {
+                    setColor(OUT_BUBBLES[i], out[i]);
+                }
+            }
+        }
         for (Problem problem : findProblems()) {
             // a bit more than needed, so that rounding does not bring the problem back
             setColor(problem.text, ThemeColorMath.readable(ThemeColorMath.opaque(getColor(problem.text)), problem.ratio * 1.1, problem.backgrounds));

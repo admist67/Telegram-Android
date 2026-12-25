@@ -235,7 +235,7 @@ public class ThemeStudioActivity extends BaseFragment implements ThemePreviewVie
         @Override
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
             final int width = MeasureSpec.getSize(widthMeasureSpec), height = MeasureSpec.getSize(heightMeasureSpec);
-            final boolean onlyPanel = height < dp(440) && !expanded;
+            final boolean onlyPanel = height < dp(520) && !expanded;
             final int headerHeight = onlyPanel ? 0 : dp(44);
             final int fullPanel = onlyPanel ? height : Math.min(dp(420), Math.round(height * 0.52f));
             final int previewHeight = onlyPanel ? 0 : height - headerHeight - Math.round(fullPanel * panelProgress) - dp(4 + 4 * (1 - panelProgress));
