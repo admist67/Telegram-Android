@@ -30,8 +30,7 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          ./gradlew :TMessagesProj_App:assembleAfatRelease -x :TMessagesProj:externalNativeBuildRelease -x :TMessagesProj:buildCMakeRelWithDebInfo -x lintVitalAfatRelease 2>&1 | tee build.log || \
-          ./gradlew :TMessagesProj_App:assembleAfatRelease -x :TMessagesProj:externalNativeBuildRelease 2>&1 | tee build.log
+          ./gradlew :TMessagesProj_App:assembleAfatRelease -x :TMessagesProj:externalNativeBuildRelease -x ':TMessagesProj:buildCMakeRelWithDebInfo[arm64-v8a]' -x ':TMessagesProj:configureCMakeRelWithDebInfo[arm64-v8a]' 2>&1 | tee build.log
           ls -la TMessagesProj_App/build/outputs/apk/afat/release
       - name: Test
         env: {ANDROID_AVD_HOME: /home/runner/avd}

@@ -39,5 +39,10 @@ def drag(x1, y1, x2, y2, ms=400, wait=1): sh(f'input swipe {x1} {y1} {x2} {y2} {
 def preview(): return box(find('Theme preview') or find('Превью темы'))
 def at(fx, fy, wait=1.2):
     l, t, r, b = preview(); xy(int(l + (r - l) * fx), int(t + (b - t) * fy), wait)
-exec(open('.github/tmp/steps.py').read())
-print('LOG', adb('logcat', '-d', '-s', 'StudioCheck')[-14000:])
+def swipe_tap(text, y, times=6, wait=2.5):
+    for _ in range(times):
+        if find(text): return tap(text, wait)
+        drag(950, y, 250, y)
+    return tap(text, wait)
+try: exec(open('.github/tmp/steps.py').read())
+finally: print('LOG', adb('logcat', '-d', '-s', 'StudioCheck')[-16000:])
