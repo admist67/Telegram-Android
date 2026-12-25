@@ -12175,4 +12175,13 @@
     <string name="AdsInfoCompactLaunchTitle">Easy to Launch</string>
     <string name="AdsInfoCompactLaunchText">Anyone can launch ads — even with minimal budgets.</string>
     <string name="AdsInfoCompactButton">Launch your Ad</string>
+    <string name="MyGramApiKeys">API keys</string>
+    <string name="MyGramApiKeysInfo">api_id and api_hash</string>
+    <string name="MyGramApiKeysText">MyGram connects to Telegram with your own keys. Log in at my.telegram.org, open “API development tools”, create an app and copy its api_id and api_hash here. The keys are stored only on this device.</string>
+    <string name="MyGramApiKeysGet">Open my.telegram.org</string>
+    <string name="MyGramApiKeysChangeText">The app will restart with the new keys. If Telegram rejects them, you will have to log in again.</string>
+    <string name="MyGramApiKeysSave">Save and restart</string>
+    <string name="MyGramApiIdInvalid">api_id is a number, for example 1234567</string>
+    <string name="MyGramApiHashInvalid">api_hash has 32 characters: digits and letters from a to f</string>
+    <string name="MyGramServiceNotification">Waiting for new messages</string>
 </resources>

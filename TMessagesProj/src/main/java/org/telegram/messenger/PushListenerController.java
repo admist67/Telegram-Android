@@ -1814,7 +1814,13 @@ public class PushListenerController {
             Utilities.globalQueue.postRunnable(() -> {
                 try {
                     SharedConfig.pushStringGetTimeStart = SystemClock.elapsedRealtime();
-                    FirebaseApp.initializeApp(ApplicationLoader.applicationContext);
+                    if (FirebaseApp.initializeApp(ApplicationLoader.applicationContext) == null) {
+                        // Built without google-services.json: messages come over the background connection.
+                        FileLog.d("Firebase is not configured");
+                        SharedConfig.pushStringStatus = "__FIREBASE_FAILED__";
+                        PushListenerController.sendRegistrationToServer(getPushType(), null);
+                        return;
+                    }
                     FirebaseMessaging.getInstance().getToken()
                             .addOnCompleteListener(task -> {
                                 SharedConfig.pushStringGetTimeEnd = SystemClock.elapsedRealtime();

@@ -263,4 +263,13 @@
     <string name="RemindTodayAt">\'Отправить сегодня в\' HH:mm</string>
     <string name="RemindDayAt">\'Отправить\' d MMM \'в\' HH:mm</string>
     <string name="RemindDayYearAt">\'Напомнить\' d MMM yyyy \'в\' HH:mm</string>
+    <string name="MyGramApiKeys">Ключи API</string>
+    <string name="MyGramApiKeysInfo">api_id и api_hash</string>
+    <string name="MyGramApiKeysText">MyGram подключается к Telegram с вашими личными ключами. Войдите на my.telegram.org, откройте «API development tools», создайте приложение и скопируйте сюда его api_id и api_hash. Ключи хранятся только на этом устройстве.</string>
+    <string name="MyGramApiKeysGet">Открыть my.telegram.org</string>
+    <string name="MyGramApiKeysChangeText">Приложение перезапустится с новыми ключами. Если Telegram их не примет, придётся войти в аккаунт заново.</string>
+    <string name="MyGramApiKeysSave">Сохранить и перезапустить</string>
+    <string name="MyGramApiIdInvalid">api_id — это число, например 1234567</string>
+    <string name="MyGramApiHashInvalid">api_hash — это 32 символа: цифры и буквы от a до f</string>
+    <string name="MyGramServiceNotification">Ожидание новых сообщений</string>
 </resources>

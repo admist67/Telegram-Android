@@ -37,6 +37,7 @@ import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GooglePlayServicesUtil;
 
 import org.json.JSONObject;
+import org.telegram.mygram.ApiKeys;
 import org.telegram.messenger.utils.Choreographer60FpsContent;
 import org.telegram.messenger.voip.VideoCapturerDevice;
 import org.telegram.tgnet.ConnectionsManager;
@@ -173,7 +174,7 @@ public class ApplicationLoader extends Application {
         } catch (Exception e) {
             FileLog.e(e);
         }
-        return new File("/data/data/org.telegram.messenger/files");
+        return new File("/data/data/" + applicationContext.getPackageName() + "/files");
     }
 
     public static File getFilesDirFixed(String child) {
@@ -190,7 +191,7 @@ public class ApplicationLoader extends Application {
     }
 
     public static void postInitApplication() {
-        if (applicationInited || applicationContext == null) {
+        if (applicationInited || applicationContext == null || !ApiKeys.isConfigured()) {
             return;
         }
         applicationInited = true;
@@ -308,6 +309,8 @@ public class ApplicationLoader extends Application {
         // AndroidUtilities must be initialized before FileLog
         final String helloWorld = AndroidUtilities.getHelloWorld();
 
+        ApiKeys.load(applicationContext != null ? applicationContext : getApplicationContext());
+
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d(helloWorld);
             FileLog.d("app start time = " + (startTime = SystemClock.elapsedRealtime()));
@@ -375,6 +378,11 @@ public class ApplicationLoader extends Application {
 
         applicationHandler = new Handler(applicationContext.getMainLooper());
 
+        if (!ApiKeys.isConfigured()) {
+            // Nothing of the client starts until ApiKeysActivity saves the keys and restarts the process.
+            return;
+        }
+
         AndroidUtilities.runOnUIThread(ApplicationLoader::startPushService);
 
         LauncherIconController.tryFixLauncherIconIfNeeded();
@@ -390,18 +398,24 @@ public class ApplicationLoader extends Application {
     });
 
     public static void startPushService() {
-        SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
-        boolean enabled;
-        if (preferences.contains("pushService")) {
-            enabled = preferences.getBoolean("pushService", true);
-        } else {
-            enabled = MessagesController.getMainSettings(UserConfig.selectedAccount).getBoolean("keepAliveService", false);
+        if (!ApiKeys.isConfigured()) {
+            return;
         }
+        // MyGram: on unless the user turned it off, whatever the server config says: there is no Firebase push.
+        final boolean enabled = MessagesController.getGlobalNotificationsSettings().getBoolean("pushService", true);
         if (enabled) {
+            final Intent intent = new Intent(applicationContext, NotificationsService.class);
             try {
-                applicationContext.startService(new Intent(applicationContext, NotificationsService.class));
+                applicationContext.startService(intent);
             } catch (Throwable ignore) {
-
+                // In the background (after a reboot) only a foreground service may be started.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    try {
+                        applicationContext.startForegroundService(intent);
+                    } catch (Throwable e) {
+                        FileLog.e(e);
+                    }
+                }
             }
         } else {
             applicationContext.stopService(new Intent(applicationContext, NotificationsService.class));
