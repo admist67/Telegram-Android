@@ -120,6 +120,34 @@ jobs:
           echo "file=$NAME" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      # A release that crashes on the start must not be published. The x86_64 image runs arm64 code too.
+      - name: Launch test
+        timeout-minutes: 25
+        env:
+          IMAGE: system-images;android-36;google_apis;x86_64
+          ANDROID_AVD_HOME: /home/runner/avd
+        run: |
+          ./gradlew --stop > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sdkmanager --install emulator "$IMAGE" > /dev/null
+          echo no | avdmanager create avd -n test -k "$IMAGE" -d pixel_6 > /dev/null
+          emulator -avd test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+          timeout 180 adb wait-for-device || { cat emulator.log; df -h; exit 1; }
+          timeout 300 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 15
+          python3 .github/scripts/launch_test.py "${{ steps.apk.outputs.file }}" screenshots
+          adb emu kill
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

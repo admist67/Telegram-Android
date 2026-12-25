@@ -48,13 +48,17 @@
 ## Строки
 
 Новые строки добавлять в `TMessagesProj/src/main/res/values/strings.xml` и `values-ru/strings.xml`, в коде брать через
-`LocaleController.getString(R.string.X)`. Обычный `Context.getString` вернёт только английский: переводы пакует
-`TelegramStringsTask`.
+`LocaleController.getString(R.string.X)`. `Context.getString` роняет приложение (`Resources$NotFoundException`): строк нет
+в ресурсах APK, их пакует в assets `TelegramStringsTask`. В классах `Activity` и `Service` не использовать статический
+импорт `getString`: вызов без имени класса уйдёт в унаследованный `Context.getString`.
 
 ## Сборка
 
 `.github/workflows/build.yml` запускается при push в любую ветку (кроме правок только в `*.md`) и вручную. Собирает
 arm64-v8a и публикует APK в Releases: из `master` — обычный релиз, из других веток — pre-release.
+
+Перед публикацией `.github/scripts/launch_test.py` запускает APK на эмуляторе: экран ключей, перезапуск с тестовыми
+ключами, фоновая служба, повторный запуск. Если приложение падает, релиз не выходит. Скриншоты лежат в артефактах запуска.
 
 ```bash
 git submodule update --init --depth 1

@@ -1,7 +1,5 @@
 package org.telegram.mygram;
 
-import static org.telegram.messenger.LocaleController.getString;
-
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -27,6 +25,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.telegram.messenger.BuildVars;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.ui.LaunchActivity;
@@ -78,13 +77,13 @@ public class ApiKeysActivity extends Activity {
         logo.setImageResource(R.mipmap.ic_launcher_round);
         layout.addView(logo, params(dp(72), dp(72), 0));
 
-        final TextView title = text(getString(R.string.MyGramApiKeys), 22, textColor);
+        final TextView title = text(LocaleController.getString(R.string.MyGramApiKeys), 22, textColor);
         title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
         layout.addView(title, params(-1, -2, 20));
 
-        layout.addView(text(getString(R.string.MyGramApiKeysText), 15, grayColor), params(-1, -2, 8));
+        layout.addView(text(LocaleController.getString(R.string.MyGramApiKeysText), 15, grayColor), params(-1, -2, 8));
 
-        final TextView link = text(getString(R.string.MyGramApiKeysGet), 15, dark ? 0xFF9D92FF : ACCENT);
+        final TextView link = text(LocaleController.getString(R.string.MyGramApiKeysGet), 15, dark ? 0xFF9D92FF : ACCENT);
         link.setPadding(0, dp(12), 0, dp(12));
         link.setOnClickListener(v -> {
             try {
@@ -120,10 +119,10 @@ public class ApiKeysActivity extends Activity {
         }
 
         if (ApiKeys.isConfigured()) {
-            layout.addView(text(getString(R.string.MyGramApiKeysChangeText), 14, grayColor), params(-1, -2, 12));
+            layout.addView(text(LocaleController.getString(R.string.MyGramApiKeysChangeText), 14, grayColor), params(-1, -2, 12));
         }
 
-        final TextView button = text(getString(R.string.MyGramApiKeysSave), 16, Color.WHITE);
+        final TextView button = text(LocaleController.getString(R.string.MyGramApiKeysSave), 16, Color.WHITE);
         button.setGravity(Gravity.CENTER);
         button.setPadding(dp(16), dp(14), dp(16), dp(14));
         button.setBackground(rounded(ACCENT));
@@ -161,12 +160,12 @@ public class ApiKeysActivity extends Activity {
         final int id = ApiKeys.parseId(idField.getText().toString());
         final String hash = hashField.getText().toString().trim().toLowerCase(Locale.US);
         if (id == 0) {
-            idField.setError(getString(R.string.MyGramApiIdInvalid));
+            idField.setError(LocaleController.getString(R.string.MyGramApiIdInvalid));
             idField.requestFocus();
             return;
         }
         if (!ApiKeys.isValidHash(hash)) {
-            hashField.setError(getString(R.string.MyGramApiHashInvalid));
+            hashField.setError(LocaleController.getString(R.string.MyGramApiHashInvalid));
             hashField.requestFocus();
             return;
         }
