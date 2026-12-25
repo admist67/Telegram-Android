@@ -20,7 +20,7 @@
 | `TMessagesProj/src/main/java/org/telegram/messenger` | Логика: `ApplicationLoader`, `MessagesController`, `NotificationsController`, `BuildVars` |
 | `TMessagesProj/src/main/java/org/telegram/tgnet` | Схема TL и `ConnectionsManager` (мост к нативной сети) |
 | `TMessagesProj/src/main/java/org/telegram/ui` | Экраны. `LaunchActivity` — главный, `SettingsActivity` — настройки |
-| `TMessagesProj/src/main/java/org/telegram/mygram` | Код MyGram: ключи API |
+| `TMessagesProj/src/main/java/org/telegram/mygram` | Код MyGram: ключи API, `theme/` — студия тем |
 | `TMessagesProj/jni` | Нативный код. Сторонние исходники — сабмодули, готовые библиотеки лежат в `jni/prebuild/lib` |
 | `TMessagesProj/config` | Манифесты вариантов сборки и тестовый `release.keystore` |
 | `TMessagesProj_App/` | **Собираемое приложение MyGram**, вариант `afatRelease` |
@@ -44,6 +44,22 @@
   отключает. `NotificationsService` — foreground-сервис типа `specialUse` с тихим уведомлением.
 - **Обновления.** `BuildVars.CHECK_UPDATES = false`. Кнопки «Обновить» ведут в Releases этого репозитория.
 - **Завязанное на официальное приложение** выключено флагами `BuildVars`: `SAFETYNET_KEY`, `SUPPORTS_PASSKEYS`, `SUPPORTS_FPNV`.
+
+## Студия тем
+
+Настройки → Студия тем. Весь код в `org.telegram.mygram.theme`, штатные редакторы тем не тронуты.
+
+| Класс | Что делает |
+| --- | --- |
+| `ThemeDraft` | Редактируемая тема. Цвет ключа берётся из первого слоя, где он есть: сам ключ → `ThemeRole` → основа с акцентом. Пишет обычный `.attheme` |
+| `ThemeRole` | Понятный цвет («текст моих сообщений») и все ключи `Theme.key_*`, которые от него зависят |
+| `ThemePalette` | Готовые стили, случайная тема, палитра по фото |
+| `ThemeWallpaper` | Фон чата: до 4 цветов с узором или фото. С узором или фото попадает в файл темы картинкой |
+| `ThemePreviewView` | Превью, нарисованное вручную. При рисовании запоминает, какая роль где, поэтому нажатие открывает нужный цвет |
+| `ThemeStorage` | Проекты в `files/mygram_themes/*.json`, фото в `images/`. Сохраняются сами |
+| `ThemeStudioActivity`, `ThemeColorPicker`, `ThemeViews` | Экран, выбор цвета, мелкие view |
+
+Новый ключ из свежей версии Telegram добавлять в `ThemeRole`: без этого он виден только на вкладке «Все цвета».
 
 ## Строки
 
